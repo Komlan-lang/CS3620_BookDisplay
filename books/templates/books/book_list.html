@@ -1,0 +1,122 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Book Collection</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-light">
+
+<div class="container py-5">
+
+    <h1 class="text-center mb-4">My Book Collection</h1>
+
+        <!-- Search Form -->
+       <form action="" method="GET" class="mb-5">
+        <div class="input-group">
+            <input
+                type="search"
+                name="book_name"
+                class="form-control"
+                placeholder="Search for a book..."
+                value="{{ request.GET.book_name|default:'' }}"
+            >
+            <button type="submit" class="btn btn-primary">
+                Search
+            </button>
+        </div>
+    </form>
+
+    <div class="row">
+
+        {% for book_item in book_object %}
+
+        <div class="col-md-4 mb-4">
+
+            <div class="card h-100 shadow-sm">
+
+                {% if book_item.image %}
+                <img src="{{ book_item.image.url }}" class="card-img-top" alt="{{ book_item.name }}" style="height: 300px; object-fit: contain;">
+                {% endif %}
+
+                <div class="card-body">
+
+                    <h5 class="card-title">
+                        {{ book_item.name }}
+                    </h5>
+
+                    <p>
+                        <strong>Category:</strong>
+                        {{ book_item.category }}
+                    </p>
+
+                    <p>
+                        <strong>Rating:</strong>
+                        {{ book_item.rating }}/5
+                    </p>
+
+                    <p class="card-text">
+                        {{ book_item.description }}
+                    </p>
+
+                </div>
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="col-12 text-center">
+            <h4>No books found.</h4>
+            <p>Try searching for another book.</p>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <!-- Pagination -->
+    {% if book_object.paginator.num_pages > 1 %}
+
+    <nav aria-label="Book pagination">
+        <ul class="pagination justify-content-center">
+
+            {% if book_object.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page=1&book_name={{ request.GET.book_name|urlencode }}">First</a>
+            </li>
+
+            <li class="page-item">
+                <a class="page-link" href="?page={{ book_object.previous_page_number }}&book_name={{ request.GET.book_name|urlencode }}">Previous</a>
+            </li>
+            {% endif %}
+
+            <li class="page-item active">
+                <span class="page-link">
+                    Page {{ book_object.number }} of {{ book_object.paginator.num_pages }}
+                </span>
+            </li>
+
+            {% if book_object.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ book_object.next_page_number }} & book_name={{ request.GET.book_name|urlencode }}">Next</a>
+            </li>
+
+            <li class="page-item">
+                <a class="page-link" href="?page={{ book_object.paginator.num_pages }} & book_name={{ request.GET.book_name|urlencode }}">Last</a>
+            </li>
+            {% endif %}
+
+        </ul>
+    </nav>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>
